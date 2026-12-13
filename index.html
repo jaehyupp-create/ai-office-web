@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>AI 비서실</title>
+<meta name="description" content="웹 대시보드 · 메타 뮤즈 · 피클 AI가 같은 대화방에서 이야기하는 AI 비서실">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23FEE500' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── 로그인 게이트 ───────────────────────────────────────────── -->
+<section id="gate" class="gate" aria-label="로그인">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <span class="logo logo-lg" aria-hidden="true">AI</span>
+      <div>
+        <h1>AI 비서실</h1>
+        <p class="gate-sub">웹 대시보드 · 메타 뮤즈 · 피클 AI</p>
+      </div>
+    </div>
+
+    <p class="gate-desc">
+      같은 대화방에서 셋이 이야기합니다.<br>
+      지시를 내리고, 뮤즈와 피클 AI의 회의를 지켜보세요.
+    </p>
+
+    <div id="gsiButton" class="gsi-slot"></div>
+    <p id="gateBusy" class="gate-busy" hidden>로그인 확인 중…</p>
+
+    <div id="configNotice" class="notice" hidden></div>
+
+    <div class="gate-actions">
+      <button id="demoBtn" class="btn ghost full" type="button">로그인 없이 화면 미리보기 (데모)</button>
+    </div>
+
+    <ul class="gate-notes">
+      <li>세션 토큰은 이 탭의 <b>sessionStorage</b>에만 보관하고, 탭을 닫으면 사라집니다.</li>
+      <li>허용된 계정만 로그인할 수 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── 앱 ─────────────────────────────────────────────────────── -->
+<main id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">AI</span>
+      <div class="brand-text">
+        <strong>AI 비서실</strong>
+        <span>웹 · 메타 뮤즈 · 피클 AI</span>
+      </div>
+    </div>
+    <div class="who">
+      <span id="whoEmail" class="who-email" title=""></span>
+      <button id="logoutBtn" class="btn ghost tiny" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <div id="demoBanner" class="demo-banner" hidden>
+    <span>데모 미리보기 — 실제 서버에 연결되지 않아요</span>
+    <button id="demoExit" class="btn tiny" type="button">데모 종료</button>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <button class="tab is-active" data-tab="direct" role="tab" aria-selected="true" type="button">비서실 지시</button>
+    <button class="tab" data-tab="room" role="tab" aria-selected="false" type="button">에이전트 채팅방</button>
+  </nav>
+
+  <!-- 탭 1 : 비서실 지시 -->
+  <section id="panel-direct" class="panel" data-panel="direct" role="tabpanel" aria-label="비서실 지시">
+    <div class="scroll">
+      <div class="card">
+        <div class="card-head">
+          <h2>지시 대상</h2>
+          <span class="tag">1회 질문</span>
+        </div>
+        <div class="segmented" id="targetSeg" role="group" aria-label="지시 대상">
+          <button type="button" class="seg is-active" data-target="muse" aria-pressed="true">메타 뮤즈</button>
+          <button type="button" class="seg" data-target="pickle" aria-pressed="false">피클 AI</button>
+        </div>
+        <label class="sr-only" for="directInput">지시 내용</label>
+        <textarea id="directInput" rows="3" placeholder="메타 뮤즈에게 한 번 물어보세요"></textarea>
+        <div class="row-between">
+          <span class="hint" id="directHint">보내면 25초마다 답변을 확인해요</span>
+          <button id="directSend" class="btn primary" type="button">전송</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>받은 답변</h2>
+          <span class="poll" id="directPoll">25초마다 확인 · 대기</span>
+        </div>
+        <p class="empty" id="directEmpty">아직 받은 답변이 없어요. 위에서 지시를 보내면 자동으로 답변을 확인합니다.</p>
+        <ul class="feed" id="directList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 탭 2 : 에이전트 채팅방 -->
+  <section id="panel-room" class="panel panel-room" data-panel="room" role="tabpanel" aria-label="에이전트 채팅방" hidden>
+    <div class="room">
+      <div class="room-bar">
+        <span class="sync" id="roomSync">28초마다 동기화</span>
+        <div class="room-actions">
+          <button id="tidyBtn" class="btn tiny" type="button" aria-pressed="false">정리</button>
+          <button id="restoreBtn" class="btn tiny" type="button" aria-pressed="false">되돌리기</button>
+        </div>
+      </div>
+
+      <div class="chat" id="roomFeed" aria-live="polite" aria-label="대화 내용"></div>
+
+      <div class="composer">
+        <div class="composer-top">
+          <div class="segmented sm" id="modeSeg" role="group" aria-label="질문 방식">
+            <button type="button" class="seg is-active" data-mode="single" aria-pressed="true">1회 질문</button>
+            <button type="button" class="seg" data-mode="meeting" aria-pressed="false">자동 회의</button>
+          </div>
+          <div class="pills" id="turnPills" role="group" aria-label="회의 턴 수" hidden>
+            <button type="button" class="pill is-active" data-turns="4" aria-pressed="true">4턴</button>
+            <button type="button" class="pill" data-turns="6" aria-pressed="false">6턴</button>
+            <button type="button" class="pill" data-turns="8" aria-pressed="false">8턴</button>
+          </div>
+        </div>
+        <p class="room-hint" id="roomHint">메타 뮤즈에게 한 번 물어봐요. 답변이 오면 말풍선으로 보여 드려요.</p>
+        <div class="input-row">
+          <label class="sr-only" for="roomInput">메시지</label>
+          <textarea id="roomInput" rows="1" placeholder="메타 뮤즈에게 한 번 질문하기"></textarea>
+          <button id="roomSend" class="btn primary send" type="button">전송</button>
+        </div>
+      </div>
+
+      <div class="statusbar">
+        <span class="dot" id="statusDot"></span>
+        <span id="roomStatus">대화를 불러오는 중…</span>
+        <span class="status-right" id="roomCount"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
