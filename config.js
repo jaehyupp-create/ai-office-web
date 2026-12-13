@@ -7,6 +7,6 @@
  * RELAY_API_BASE   : ai-office-relay 를 배포한 Render 주소(끝에 / 없이).
  */
 window.APP_CONFIG = {
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID",
-  RELAY_API_BASE: "https://YOUR_RENDER_APP.onrender.com"
+  GOOGLE_CLIENT_ID: "23701606177-m3m8en8inhv6kugvhlskqblqc55qirmn.apps.googleusercontent.com",
+  RELAY_API_BASE: "https://ai-office-relay-l8mb.onrender.com"
 };
